@@ -1,0 +1,74 @@
+@startuml
+!theme plain
+title 主管班動態儀表板框架 — 技術架構圖 (SDD v1.0)
+
+actor "主管 / 學員" as User
+
+node "瀏覽器" as Browser {
+  package "前端 (React 18 + TypeScript + Vite)" as FE {
+    [DashboardCanvas\n(react-grid-layout)] as Canvas
+    [Block 元件\n(狀態機)] as Block
+    [FileDropzone\n(dnd-kit)] as Drop
+    [ChatPanel\n(SSE)] as Chat
+    [ChartView\n(ECharts)] as Chart
+    [Zustand Store] as Store
+    [API Client] as ApiClient
+  }
+}
+
+node "後端 (FastAPI + Uvicorn)" as BE {
+  package "Routers" as Routers {
+    [dashboards.py] as RDash
+    [blocks.py] as RBlock
+    [files.py] as RFiles
+    [chat.py\n(SSE)] as RChat
+    [samples.py] as RSamples
+  }
+  package "Services" as Services {
+    [upload_service] as SUpload
+    [parser_service\n(markitdown)] as SParser
+    [agent_service\n(區塊隔離編排)] as SAgent
+    [llm_client] as SLLM
+    [chart_service] as SChart
+  }
+  [repositories/repo\n(SQLAlchemy)] as Repo
+}
+
+database "SQLite (app.db)" as DB {
+  [dashboards / blocks] as T1
+  [block_files / chat_messages] as T2
+  [chart_specs] as T3
+}
+
+folder "storage/ + samples/" as Files
+
+cloud "Google Generative AI API\n(Gemma: gemma-4-31b-it)" as Claude
+
+User --> Browser
+ApiClient --> Routers : REST /api/*
+Chat --> RChat : SSE 串流
+Store --> ApiClient
+
+RDash --> Repo
+RBlock --> Repo
+RFiles --> SUpload
+RFiles --> SParser
+RSamples --> SUpload
+RChat --> SAgent
+
+SUpload --> Files : 檔案落地
+SParser --> Files : 讀檔轉 Markdown
+SParser --> Repo : 回寫 markdown
+SAgent --> Repo : 依 block_id 取上下文
+SAgent --> SLLM
+SAgent --> SChart
+SLLM --> Claude : google-genai (function calling)
+SChart --> Repo : 版本化寫入 ChartSpec
+Repo --> DB
+
+note bottom of SAgent
+  上下文一律 WHERE block_id 過濾，
+  區塊間互不污染
+end note
+
+@enduml

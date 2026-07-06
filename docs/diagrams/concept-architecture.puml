@@ -1,0 +1,52 @@
+@startuml
+!theme plain
+title 主管班動態儀表板框架 — 概念架構圖 (MVP)
+
+actor "主管 / 課程學員" as User
+
+package "動態儀表板框架" {
+  [儀表板畫布\n(區塊自由組合)] as Canvas
+
+  package "區塊 A (獨立)" as BlockA {
+    [檔案輸入區\n(拖放 / 選檔)] as InputA
+    [文件解析\n(轉 Markdown)] as ParseA
+    [區塊 AI 助理\n(諮詢對話)] as AgentA
+    [動態圖表\n(可迭代修改)] as ChartA
+  }
+
+  package "區塊 B (獨立)" as BlockB {
+    [檔案輸入區] as InputB
+    [文件解析] as ParseB
+    [區塊 AI 助理] as AgentB
+    [動態圖表] as ChartB
+  }
+
+  [範例素材庫\n(營收 / 市場 / 會議)] as Samples
+}
+
+database "工作階段狀態\n(區塊佈局與對話)" as Session
+
+User --> Canvas : 新增 / 排版區塊
+Canvas --> BlockA
+Canvas --> BlockB
+Samples ..> InputA : 一鍵載入範例
+
+InputA --> ParseA : 送入檔案
+ParseA --> AgentA : 提供 Markdown
+User --> AgentA : 一問一答釐清需求
+AgentA --> ChartA : 確認後生成 / 修改
+ChartA ..> User : 呈現圖表
+
+InputB --> ParseB
+ParseB --> AgentB
+AgentB --> ChartB
+
+BlockA ..> Session : 保存狀態
+BlockB ..> Session : 保存狀態
+
+note bottom of BlockB
+  每個區塊的 AI 只掌管自己的檔案，
+  區塊之間互相獨立、互不干擾
+end note
+
+@enduml

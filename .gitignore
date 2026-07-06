@@ -1,0 +1,19 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+
+# 後端執行期產物
+backend/storage/
+backend/logs/
+
+# 前端
+node_modules/
+frontend/dist/
+
+# 編輯器 / 系統
+.DS_Store
+.idea/
+.vscode/
