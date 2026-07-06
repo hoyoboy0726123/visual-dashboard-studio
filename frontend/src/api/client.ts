@@ -6,6 +6,8 @@ import type {
   Dashboard,
   FileUploadResponse,
   SampleItem,
+  SettingsInfo,
+  SettingsTestResult,
 } from '../types'
 
 const BASE = '/api'
@@ -76,6 +78,22 @@ export const api = {
   },
 
   listSamples: (): Promise<SampleItem[]> => fetch(`${BASE}/samples`).then(toJson<SampleItem[]>),
+
+  getSettings: (): Promise<SettingsInfo> => fetch(`${BASE}/settings`).then(toJson<SettingsInfo>),
+
+  updateSettings: (payload: { google_api_key?: string; llm_model?: string }): Promise<SettingsInfo> =>
+    fetch(`${BASE}/settings`, {
+      method: 'PUT',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }).then(toJson<SettingsInfo>),
+
+  testSettings: (payload: { google_api_key?: string; llm_model?: string }): Promise<SettingsTestResult> =>
+    fetch(`${BASE}/settings/test`, {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }).then(toJson<SettingsTestResult>),
 
   loadSample: (blockId: string, sampleId: string): Promise<FileUploadResponse> =>
     fetch(`${BASE}/blocks/${blockId}/samples/${encodeURIComponent(sampleId)}`, {

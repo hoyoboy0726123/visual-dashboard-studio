@@ -8,6 +8,7 @@ import type { LayoutItem } from '../types'
 import Block from './Block'
 import ChartGallery from './ChartGallery'
 import ErrorBoundary from './ErrorBoundary'
+import SettingsModal from './SettingsModal'
 
 const Grid = WidthProvider(GridLayout)
 
@@ -32,6 +33,7 @@ export default function DashboardCanvas() {
     toggleTheme,
   } = useDashboardStore()
   const [showGallery, setShowGallery] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
 
   useEffect(() => {
     void init()
@@ -54,6 +56,11 @@ export default function DashboardCanvas() {
         {!present && (
           <button className="btn-ghost" onClick={() => setShowGallery(true)} title="檢視所有支援的圖表類型">
             🖼️ 圖表範例
+          </button>
+        )}
+        {!present && (
+          <button className="btn-ghost" onClick={() => setShowSettings(true)} title="設定 Google API 金鑰">
+            ⚙️ API 設定
           </button>
         )}
         {loading && <span className="muted">載入中…</span>}
@@ -87,6 +94,7 @@ export default function DashboardCanvas() {
       )}
 
       {showGallery && <ChartGallery onClose={() => setShowGallery(false)} />}
+      {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
     </div>
   )
 }

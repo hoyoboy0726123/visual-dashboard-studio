@@ -1,7 +1,17 @@
 import { useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 import { streamChat } from '../api/sse'
 import type { BlockStatus, ChatEvent, ChatMessage } from '../types'
+
+function Markdown({ text }: { text: string }) {
+  return (
+    <div className="md">
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
+    </div>
+  )
+}
 
 type ChartEvent = Extract<ChatEvent, { type: 'chart' }>
 
@@ -69,10 +79,14 @@ export default function ChatPanel({ blockId, initialMessages, onChart, onStatus 
       <div className="chat-log">
         {bubbles.map((b, i) => (
           <div key={i} className={`bubble ${b.role}`}>
-            {b.content}
+            {b.role === 'assistant' ? <Markdown text={b.content} /> : b.content}
           </div>
         ))}
-        {streaming && <div className="bubble assistant streaming">{partial || '思考中…'}</div>}
+        {streaming && (
+          <div className="bubble assistant streaming">
+            <Markdown text={partial || '思考中…'} />
+          </div>
+        )}
       </div>
       <div className="chat-input">
         <input

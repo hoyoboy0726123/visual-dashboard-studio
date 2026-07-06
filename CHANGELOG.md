@@ -2,6 +2,40 @@
 
 > 由 prd-sdd-studio skill 自動維護。最新紀錄在最上方。
 
+## 2026-07-06 03:05 — [功能] 對話泡泡支援 Markdown 與表格渲染
+
+- **問題**：assistant 對話泡泡顯示原始 Markdown 碼（**粗體**、清單、`| --- |` 表格）而非渲染結果。
+- **做了什麼**：
+  - 安裝 `react-markdown` + `remark-gfm`（GFM 表格）。
+  - `ChatPanel`：assistant 泡泡與串流中的內容改以 `<ReactMarkdown remarkPlugins={[remarkGfm]}>` 渲染（`Markdown` 小元件）；user 泡泡維持純文字。
+  - `styles/index.css`：`.bubble .md` 的 p/list/heading/code/pre/table/th/td/blockquote 樣式（表格可橫向捲動、隨主題邊框）。
+- **驗證（preview 實測）**：載入含對話歷史的儀表板 → 53 `<strong>`、23 清單、9 標題渲染、0 殘留原始碼；再以 live 對話要求 Markdown 表格 → 產生 1 個 `<table>`（4 列）正確渲染；`npm run build`（tsc）通過。
+- **影響檔案**：`frontend/src/components/ChatPanel.tsx`, `frontend/src/styles/index.css`, `frontend/package.json`
+- **Git**：⏸ 未版控
+- **文件同步**：➖ 不適用（前端渲染）
+
+## 2026-07-06 02:45 — [修正] 系統提示 .format 被 JSON 大括號誤判（會使新出圖全崩）
+
+- **問題**：前次為 gauge/treemap 在系統提示加入含 `{...}` 的 ECharts JSON 範例後，`build_system_prompt` 仍用 `SYSTEM_PROMPT_TEMPLATE.format(docs=docs)`，Python `.format` 把 JSON 大括號當佔位符 → `KeyError: '"xAxis"'`，導致**任何新的 AI 出圖對話都會崩**（先前未察覺，因後續操作都在既有圖表/前端功能，未觸發新對話；pytest 於加設定路由後全跑才抓到）。
+- **修正**：改用 `SYSTEM_PROMPT_TEMPLATE.replace("{docs}", docs)`，不影響 JSON 範例的大括號。
+- **驗證**：`pytest` → **35 passed**；重啟後 live 實測（上傳市場報告.pdf → 「用圓餅圖看各家市佔」）→ 收到 chart(pie「2026 競品市佔率分析」)+text+done。
+- **影響檔案**：`backend/app/services/agent_service.py`
+- **Git**：⏸ 未版控
+- **文件同步**：➖ 不適用（缺陷修正）
+
+## 2026-07-06 02:40 — [功能] 前端 API 設定（輸入/測試/儲存金鑰）
+
+- **做了什麼**：
+  - 後端 `routers/settings.py`：`GET /api/settings`（回傳是否已設定 + 遮罩金鑰 + 模型，不外洩完整金鑰）、`PUT /api/settings`（更新並寫入 backend/.env，同時即時套用到執行中的 settings，免重啟）、`POST /api/settings/test`（以最小請求對 Gemma 驗證連線）；`_write_env` 保留其餘行與註解。
+  - `llm_client.test_api_key(key, model)`：最小 generate_content 驗證。
+  - `schemas`：SettingsOut / SettingsUpdate / SettingsTestRequest / SettingsTestResult；`main` 掛載路由。
+  - 前端 `SettingsModal.tsx` + 工具列「⚙️ API 設定」按鈕：顯示目前狀態（遮罩）、金鑰輸入（可顯示/隱藏）、🔌 測試連線、儲存、結果訊息，並附申請網址 https://aistudio.google.com/apikey 與 5 步驟說明；`api` client 加 getSettings/updateSettings/testSettings；樣式加入。
+- **驗證（preview + API 實測）**：`GET /api/settings` 回遮罩 `AIza••••G9vM`；modal 顯示狀態/輸入/按鈕/說明齊全；`POST /api/settings/test` → `{ok:true, "連線成功，模型 gemma-4-31b-it 可用"}`；`npm run build`（tsc）通過。
+- **為什麼**：讓使用者在前端即可輸入/更換/測試 API 金鑰，免手動編輯 .env 或重啟。
+- **影響檔案**：`backend/app/routers/settings.py`, `backend/app/services/llm_client.py`, `backend/app/schemas.py`, `backend/app/main.py`, `frontend/src/components/SettingsModal.tsx`, `frontend/src/components/DashboardCanvas.tsx`, `frontend/src/api/client.ts`, `frontend/src/types/index.ts`, `frontend/src/styles/index.css`
+- **Git**：⏸ 未版控
+- **文件同步**：SDD §5.2 可補 settings 端點（待下次同步）。
+
 ## 2026-07-06 02:15 — [功能] 一鍵安裝/啟動與停止 bat（start.bat / stop.bat）
 
 - **做了什麼**：

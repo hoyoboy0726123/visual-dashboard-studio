@@ -65,6 +65,17 @@ export interface SampleItem {
   filename: string
 }
 
+export interface SettingsInfo {
+  google_api_key_set: boolean
+  google_api_key_masked: string
+  llm_model: string
+}
+
+export interface SettingsTestResult {
+  ok: boolean
+  detail: string
+}
+
 export interface FileUploadResponse {
   block_id: string
   files: BlockFile[]

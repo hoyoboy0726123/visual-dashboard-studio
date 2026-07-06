@@ -57,7 +57,8 @@ class AgentService:
             if f.markdown_content
         ]
         docs = "\n\n---\n\n".join(sections) if sections else "（尚無已解析的檔案內容）"
-        return SYSTEM_PROMPT_TEMPLATE.format(docs=docs)
+        # 用 replace 而非 .format：提示中含 JSON 範例的大括號，.format 會誤判為佔位符
+        return SYSTEM_PROMPT_TEMPLATE.replace("{docs}", docs)
 
     @staticmethod
     def _to_contents(messages: list[models.ChatMessage]) -> list[dict]:

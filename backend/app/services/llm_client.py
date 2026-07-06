@@ -49,6 +49,26 @@ class _RateLimiter:
 _rate_limiter = _RateLimiter(settings.llm_max_rpm, settings.llm_burst)
 
 
+def test_api_key(api_key: str, model: str) -> tuple[bool, str]:
+    """以最小請求驗證金鑰/模型是否可用，回傳 (成功?, 說明)。"""
+    if not api_key or api_key == "your-google-api-key-here":
+        return False, "尚未提供有效的 API 金鑰"
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key)
+        client.models.generate_content(
+            model=model,
+            contents="ping",
+            config=types.GenerateContentConfig(max_output_tokens=5),
+        )
+        return True, f"連線成功，模型 {model} 可用"
+    except Exception as e:  # noqa: BLE001
+        first = (str(e).strip().splitlines() or [""])[0][:200]
+        return False, first or type(e).__name__
+
+
 def _is_transient(exc: Exception) -> bool:
     """判斷是否為可重試的暫時性錯誤（5xx / 429 / 網路）。4xx 用戶端錯誤不重試。"""
     code = getattr(exc, "code", None) or getattr(exc, "status_code", None)

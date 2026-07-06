@@ -103,6 +103,28 @@ class SampleOut(BaseModel):
     filename: str
 
 
+# --- 設定 (API 金鑰) ---
+class SettingsOut(BaseModel):
+    google_api_key_set: bool
+    google_api_key_masked: str
+    llm_model: str
+
+
+class SettingsUpdate(BaseModel):
+    google_api_key: str | None = None
+    llm_model: str | None = None
+
+
+class SettingsTestRequest(BaseModel):
+    google_api_key: str | None = None  # 省略則測試目前已儲存的金鑰
+    llm_model: str | None = None
+
+
+class SettingsTestResult(BaseModel):
+    ok: bool
+    detail: str
+
+
 # --- 通用回應 ---
 class StatusResponse(BaseModel):
     status: str = "success"

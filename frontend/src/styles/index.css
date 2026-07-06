@@ -362,6 +362,54 @@ body {
 
 .bubble.streaming { opacity: 0.85; }
 
+/* Markdown 內容（assistant 泡泡） */
+.bubble .md {
+  white-space: normal;
+}
+.bubble .md > *:first-child { margin-top: 0; }
+.bubble .md > *:last-child { margin-bottom: 0; }
+.bubble .md p { margin: 4px 0; }
+.bubble .md ul,
+.bubble .md ol { margin: 4px 0; padding-left: 20px; }
+.bubble .md h1,
+.bubble .md h2,
+.bubble .md h3 { margin: 6px 0 4px; font-size: 0.95rem; }
+.bubble .md code {
+  background: rgba(127, 127, 127, 0.22);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+.bubble .md pre {
+  background: rgba(127, 127, 127, 0.16);
+  padding: 8px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+.bubble .md pre code { background: none; padding: 0; }
+.bubble .md table {
+  border-collapse: collapse;
+  margin: 6px 0;
+  font-size: 0.78rem;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.bubble .md th,
+.bubble .md td {
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  text-align: left;
+}
+.bubble .md th { background: rgba(127, 127, 127, 0.15); }
+.bubble .md a { color: inherit; text-decoration: underline; }
+.bubble .md blockquote {
+  margin: 4px 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+  color: var(--text-muted);
+}
+
 .chat-input {
   display: flex;
   gap: 6px;
@@ -440,4 +488,83 @@ body {
   background: var(--accent);
   color: var(--accent-fg);
   font-weight: 600;
+}
+
+/* --- Settings modal --- */
+.settings-panel {
+  width: 100%;
+  max-width: 560px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 24px 24px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.settings-badge {
+  font-size: 0.75rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.settings-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.settings-key-row {
+  display: flex;
+  gap: 8px;
+}
+
+.settings-input {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-family: monospace;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.settings-ok {
+  color: #4ade80;
+}
+
+.settings-help {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-help h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.settings-help ol {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  line-height: 1.7;
+  font-size: 0.9rem;
+}
+
+.settings-help a {
+  color: var(--accent);
 }
