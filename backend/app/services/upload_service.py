@@ -8,11 +8,9 @@ import uuid
 from pathlib import Path
 
 from app.config import settings
+from app.runtime import STORAGE_DIR as DEFAULT_STORAGE_DIR
 
 ALLOWED_EXTENSIONS = {".pdf", ".xlsx", ".xls", ".docx", ".csv", ".txt"}
-
-# backend/storage
-DEFAULT_STORAGE_DIR = Path(__file__).resolve().parents[2] / "storage"
 
 
 class UploadError(Exception):

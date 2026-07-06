@@ -1,6 +1,4 @@
 """範例素材路由（對應 SDD §5.2）。"""
-from pathlib import Path
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -8,10 +6,8 @@ from app import schemas
 from app.database import get_session
 from app.repositories import repo
 from app.routers.files import get_parser, ingest_file
+from app.runtime import SAMPLES_DIR
 from app.services.parser_service import ParserService
-
-# backend/samples
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "samples"
 
 router = APIRouter(prefix="/api", tags=["samples"])
 

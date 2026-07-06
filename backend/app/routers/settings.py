@@ -3,18 +3,15 @@
 更新會寫入 backend/.env 並即時套用到執行中的 settings（get_agent 於每次請求
 讀取 settings.google_api_key，故無需重啟即生效）。
 """
-from pathlib import Path
-
 from fastapi import APIRouter
 
 from app import schemas
 from app.config import settings
+from app.runtime import ENV_PATH
 from app.services.llm_client import test_api_key
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
-# backend/.env
-ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 _PLACEHOLDER = "your-google-api-key-here"
 
 

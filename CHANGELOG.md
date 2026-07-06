@@ -2,6 +2,18 @@
 
 > 由 prd-sdd-studio skill 自動維護。最新紀錄在最上方。
 
+## 2026-07-06 03:50 — [功能] 打包成單一 exe（前端 + 後端）
+
+- **做了什麼**：
+  - 後端可直接 serve 前端靜態檔：`app/runtime.py`（區分 dev / PyInstaller frozen 的可寫路徑與唯讀資源），`main.py` 於 `FRONTEND_DIR` 存在時 mount SPA；`config`/settings/samples/upload 改用 runtime 路徑（.env、app.db、storage 放 exe 旁；samples、前端 dist 放 bundle）。
+  - `run.py` 進入點（啟動內嵌 uvicorn + 自動開瀏覽器）；`VisualDashboardStudio.spec`（collect_all markitdown/google.genai/pdf/docx/xlsx/pptx/magika 等，datas 帶入 frontend/dist 與 samples；**排除 torch/transformers/matplotlib/sympy/onnxruntime.transformers 等非必要重套件**）；`build_exe.bat` 一鍵打包；README 增打包章節；`.gitignore` 排除 dist_exe/build_exe。
+  - 初版誤把 onnxruntime.transformers（連帶 torch/matplotlib）納入 → >1GB 且極慢；加排除清單後降為單檔 **175MB**。
+- **驗證（實際啟動 exe）**：`dist_exe\VisualDashboardStudio.exe` 啟動 → `/api/health` ok、根頁提供 `視覺化儀表板工作室` SPA（index.html 200）、`/api/samples` 回三個打包範例、上傳 營收.xlsx 經 **markitdown 解析 parse_status=success**。測試後移除 dist_exe 內的 .env/app.db（避免金鑰外流）。
+- **為什麼**：使用者要求打包成單一 exe（本地用，不推遠端）。
+- **影響檔案**：`backend/app/runtime.py`, `backend/app/config.py`, `backend/app/main.py`, `backend/app/routers/{settings,samples}.py`, `backend/app/services/upload_service.py`, `backend/run.py`, `backend/VisualDashboardStudio.spec`, `build_exe.bat`, `README.md`, `.gitignore`
+- **Git**：⏸ 未版控（依指示不推遠端）
+- **文件同步**：➖ 不適用（打包/部署）
+
 ## 2026-07-06 03:05 — [功能] 對話泡泡支援 Markdown 與表格渲染
 
 - **問題**：assistant 對話泡泡顯示原始 Markdown 碼（**粗體**、清單、`| --- |` 表格）而非渲染結果。

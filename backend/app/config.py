@@ -1,9 +1,11 @@
 """應用設定：由環境變數 / .env 載入（見 .env.example）。"""
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.runtime import DB_PATH, ENV_PATH
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=str(ENV_PATH), extra="ignore")
 
     # Google Generative AI (Gemma)
     google_api_key: str = ""
@@ -16,8 +18,8 @@ class Settings(BaseSettings):
     # 暫時性錯誤（5xx/429/網路）最多重試次數（指數退避）
     llm_max_retries: int = 3
 
-    # 資料庫
-    database_url: str = "sqlite:///./app.db"
+    # 資料庫（預設放在執行目錄，打包後即 exe 旁）
+    database_url: str = f"sqlite:///{DB_PATH.as_posix()}"
 
     # 上傳限制
     max_upload_mb: int = 20

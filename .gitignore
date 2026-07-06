@@ -13,6 +13,13 @@ backend/logs/
 node_modules/
 frontend/dist/
 
+# PyInstaller 打包產物
+dist_exe/
+build_exe/
+build_exe_log.txt
+backend/build/
+backend/dist/
+
 # 編輯器 / 系統
 .DS_Store
 .idea/
